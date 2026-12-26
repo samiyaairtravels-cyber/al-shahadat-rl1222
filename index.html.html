@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al Shahadat Overseas RL 1222 | Passport & Visa Tracking Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#0A192F',
+              light: '#102A43',
+              dark: '#071120',
+            },
+            gold: {
+              DEFAULT: '#D4AF37',
+              hover: '#C59B27',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-xl shadow-2xl border bg-navy text-gold border-gold/40 text-sm font-medium flex items-center gap-2"></div>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 bg-navy text-white border-b border-gold/30 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Brand -->
+      <button onclick="switchView('home')" class="flex items-center gap-3 text-left group">
+        <svg viewBox="0 0 64 64" class="w-11 h-11 shrink-0 group-hover:scale-105 transition-transform" fill="none">
+          <path d="M32 4L8 14V30C8 46.5 18.2 58.2 32 62C45.8 58.2 56 46.5 56 30V14L32 4Z" fill="#0A192F" stroke="#D4AF37" stroke-width="3" />
+          <circle cx="32" cy="28" r="13" stroke="#D4AF37" stroke-width="2" />
+          <ellipse cx="32" cy="28" rx="6" ry="13" stroke="#D4AF37" stroke-width="1.5" />
+          <line x1="19" y1="28" x2="45" y2="28" stroke="#D4AF37" stroke-width="1.5" />
+          <rect x="17" y="43" width="30" height="10" rx="2" fill="#D4AF37" />
+          <text x="32" y="50.5" text-anchor="middle" fill="#0A192F" font-size="7.5" font-weight="900" font-family="sans-serif">RL 1222</text>
+        </svg>
+        <div>
+          <div class="font-bold tracking-wide text-sm sm:text-lg leading-tight text-white">
+            <span class="lang-en">AL SHAHADAT OVERSEAS</span>
+            <span class="lang-bn hidden">আল শাহাদাত ওভারসিজ</span>
+            <span class="ml-1.5 text-gold text-xs font-extrabold border border-gold/60 px-1.5 py-0.5 rounded">RL 1222</span>
+          </div>
+          <div class="text-[11px] text-slate-300 leading-tight mt-0.5">
+            <span class="lang-en">আল শাহাদাত ওভারসিজ আর এল ১২২২</span>
+            <span class="lang-bn hidden">Al Shahadat Overseas RL 1222</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-2">
+        <button onclick="switchView('home')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5" data-view="home">
+          <span class="lang-en">Home</span><span class="lang-bn hidden">হোম</span>
+        </button>
+        <button onclick="switchView('track')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5" data-view="track">
+          <span class="lang-en">Track Passport</span><span class="lang-bn hidden">পাসপোর্ট ট্র্যাক</span>
+        </button>
+        <button onclick="scrollToEl('countries-section')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5">
+          <span class="lang-en">Countries</span><span class="lang-bn hidden">দেশসমূহ</span>
+        </button>
+        <button onclick="scrollToEl('contact-section')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5">
+          <span class="lang-en">Contact</span><span class="lang-bn hidden">যোগাযোগ</span>
+        </button>
+        <button onclick="switchView('admin')" class="ml-2 px-3.5 py-2 rounded-lg text-sm font-semibold border border-gold/70 text-gold hover:bg-gold hover:text-navy transition-all flex items-center gap-1.5">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span class="lang-en">Admin Portal</span><span class="lang-bn hidden">অ্যাডমিন পোর্টাল</span>
+        </button>
+        <button onclick="toggleLanguage()" class="ml-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/20">
+          <span id="lang-btn-text">বাংলা</span>
+        </button>
+      </nav>
+
+      <!-- Mobile Buttons -->
+      <div class="flex md:hidden items-center gap-2">
+        <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-full bg-white/10 text-xs font-bold text-gold border border-gold/40">
+          <span id="lang-btn-text-mobile">বাংলা</span>
+        </button>
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-200 hover:bg-white/10">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-navy-light border-t border-white/10 px-4 py-3 space-y-1">
+      <button onclick="switchView('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-white hover:bg-white/10 font-medium">Home / হোম</button>
+      <button onclick="switchView('track'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-white hover:bg-white/10 font-medium">Track Passport / পাসপোর্ট ট্র্যাক</button>
+      <button onclick="scrollToEl('countries-section'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-white hover:bg-white/10 font-medium">Countries / দেশসমূহ</button>
+      <button onclick="scrollToEl('contact-section'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-white hover:bg-white/10 font-medium">Contact / যোগাযোগ</button>
+      <button onclick="switchView('admin'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-gold bg-navy font-semibold border border-gold/40">Admin Portal / অ্যাডমিন</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- ================= HOME VIEW ================= -->
+    <div id="view-home" class="fade-in">
+      <!-- Hero -->
+      <section class="relative bg-gradient-to-br from-navy via-navy-light to-navy text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center relative z-10">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-gold text-xs sm:text-sm font-semibold mb-6">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span>Government Approved Recruiting Agency • RL 1222</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight">
+            AL SHAHADAT OVERSEAS <span class="text-gold">RL 1222</span>
+          </h1>
+          <p class="mt-3 text-xl sm:text-2xl font-semibold text-gold/95">আল শাহাদাত ওভারসিজ</p>
+          <p class="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-slate-300">
+            <span class="lang-en">"Your Trusted Overseas Recruitment Partner"</span>
+            <span class="lang-bn hidden">"আপনার বিশ্বস্ত ওভারসিজ রিক্রুটমেন্ট পার্টনার"</span>
+          </p>
+          <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="switchView('track')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-base shadow-xl flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="search" class="w-5 h-5"></i>
+              <span class="lang-en">Track Your Passport</span><span class="lang-bn hidden">পাসপোর্ট ট্র্যাক করুন</span>
+            </button>
+            <button onclick="switchView('track')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/30 font-semibold text-base flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="shield-check" class="w-5 h-5 text-gold"></i>
+              <span class="lang-en">Check Visa Status</span><span class="lang-bn hidden">ভিসা স্ট্যাটাস দেখুন</span>
+            </button>
+            <button onclick="scrollToEl('contact-section')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-transparent hover:bg-white/5 text-gold border border-gold/60 font-semibold text-base flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="phone" class="w-5 h-5"></i>
+              <span class="lang-en">Contact Our Office</span><span class="lang-bn hidden">অফিসে যোগাযোগ করুন</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+        <div id="home-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+      </section>
+
+      <!-- Countries Grid -->
+      <section id="countries-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <h2 class="text-3xl font-extrabold text-navy">
+            <span class="lang-en">Active Destination Countries</span>
+            <span class="lang-bn hidden">সক্রিয় গন্তব্য দেশসমূহ</span>
+          </h2>
+          <div class="w-20 h-1 bg-gold mx-auto my-3 rounded-full"></div>
+          <p class="text-slate-600 text-sm">
+            <span class="lang-en">Verified overseas employment opportunities managed directly by our agency.</span>
+            <span class="lang-bn hidden">আমাদের এজেন্সি কর্তৃক পরিচালিত যাচাইকৃত বিদেশি কর্মসংস্থানের সুযোগসমূহ।</span>
+          </p>
+        </div>
+        <div id="home-countries-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- Contact Section -->
+      <section id="contact-section" class="bg-navy text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div>
+            <h2 class="text-3xl font-extrabold">
+              <span class="lang-en">Contact Our Dhaka Office</span>
+              <span class="lang-bn hidden">আমাদের ঢাকা অফিসে যোগাযোগ করুন</span>
+            </h2>
+            <div class="w-16 h-1 bg-gold my-4 rounded-full"></div>
+            <div class="space-y-4 mt-6 text-sm">
+              <div class="flex items-start gap-3">
+                <i data-lucide="map-pin" class="w-5 h-5 text-gold shrink-0 mt-0.5"></i>
+                <div><div class="font-semibold">Head Office</div><div class="text-slate-300">Tarek Mansion, Banani, Dhaka 1203, Bangladesh</div></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <i data-lucide="phone" class="w-5 h-5 text-gold shrink-0 mt-0.5"></i>
+                <div><div class="font-semibold">Hotline & Support</div><div class="text-slate-300">01719366696</div></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <i data-lucide="mail" class="w-5 h-5 text-gold shrink-0 mt-0.5"></i>
+                <div><div class="font-semibold">Email</div><div class="text-slate-300">info@alshahadatrl1222.com</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-navy-light border border-gold/30 rounded-2xl p-8 text-center">
+            <h3 class="text-xl font-bold mb-2">Direct WhatsApp Assistance</h3>
+            <p class="text-slate-300 text-sm mb-6">Need urgent information regarding your passport, visa stamping, or payment receipt? Chat directly with our office team.</p>
+            <a href="https://wa.me/8801719366696" target="_blank" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+              Chat on WhatsApp (01719366696)
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= TRACKING VIEW ================= -->
+    <div id="view-track" class="hidden fade-in max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy/5 text-navy text-xs font-bold mb-3">
+          <i data-lucide="shield-check" class="w-4 h-4 text-gold"></i>
+          PIN-Protected Passport & Payment Tracking
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-navy">
+          <span class="lang-en">Passport & Visa Tracking Portal</span>
+          <span class="lang-bn hidden">পাসপোর্ট ও ভিসা ট্র্যাকিং পোর্টাল</span>
+        </h1>
+        <p class="mt-2 text-slate-600 text-sm">
+          <span class="lang-en">Enter your Passport Number and 4-digit Secure PIN to check visa status and payment summary.</span>
+          <span class="lang-bn hidden">ভিসা স্ট্যাটাস ও পেমেন্ট হিসাব দেখতে পাসপোর্ট নম্বর এবং ৪ সংখ্যার সিকিউর পিন দিন।</span>
+        </p>
+      </div>
+
+      <form onsubmit="handleTrack(event)" class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-navy mb-1.5">Passport Number / পাসপোর্ট নম্বর</label>
+            <input id="track-passport" type="text" required placeholder="e.g. A04582789" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-gold outline-none font-mono uppercase" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-navy mb-1.5">4-Digit Secure PIN / পিন</label>
+            <input id="track-pin" type="password" required maxlength="4" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-gold outline-none font-mono tracking-widest" />
+          </div>
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-navy hover:bg-navy-light text-gold font-bold flex items-center justify-center gap-2 shadow-md">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Track</span>
+          </button>
+        </div>
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span><strong>Demo Account:</strong> Passport <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-navy">A04582789</code> | PIN <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-navy">4821</code></span>
+          <button type="button" onclick="fillDemoTrack()" class="text-gold-hover hover:underline font-semibold">Auto-fill demo credentials</button>
+        </div>
+      </form>
+
+      <div id="track-result"></div>
+    </div>
+
+    <!-- ================= ADMIN VIEW ================= -->
+    <div id="view-admin" class="hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <!-- Login Form -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden mt-6">
+        <div class="bg-navy text-white p-6 text-center">
+          <h1 class="text-xl font-bold">Admin Portal Login</h1>
+          <p class="text-xs text-slate-300 mt-1">Al Shahadat Overseas RL 1222</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+          <div id="admin-login-error" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg font-medium"></div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
+            <input id="admin-email" type="email" required placeholder="admin@alshahadat.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-gold outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+            <input id="admin-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-gold outline-none text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-navy-light text-gold font-bold text-sm">Sign In to Dashboard</button>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+            <div class="font-bold text-navy">Demo Admin Credentials:</div>
+            <div>Email: <code class="bg-white px-1 rounded border">admin@alshahadat.com</code></div>
+            <div>Password: <code class="bg-white px-1 rounded border">RL1222@admin</code></div>
+            <button type="button" onclick="fillDemoAdmin()" class="text-gold-hover font-bold hover:underline pt-1 inline-block">Auto-fill Admin Credentials</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Authenticated Dashboard -->
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-navy text-white p-6 rounded-2xl shadow-lg no-print">
+          <div>
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-6 h-6 text-gold"></i>
+              Admin Management & Payment Dashboard
+            </h1>
+            <p class="text-xs text-slate-300 mt-1">Manage customers, visa statuses, countries & client payment records</p>
+          </div>
+          <button onclick="adminLogout()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-red-600/80 text-white text-sm font-semibold">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 no-print">
+          <button onclick="switchAdminTab('customers')" id="tab-customers" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-navy text-gold shadow-md">Customer Records</button>
+          <button onclick="switchAdminTab('payments')" id="tab-payments" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Client Payments (পেমেন্ট হিসাব)</button>
+          <button onclick="switchAdminTab('countries')" id="tab-countries" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Destination Countries</button>
+          <button onclick="switchAdminTab('logs')" id="tab-logs" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Activity Logs</button>
+        </div>
+
+        <!-- Tab Content Containers -->
+        <div id="admin-tab-content"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-dark text-slate-400 text-xs py-6 border-t border-white/10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>© 2026 Al Shahadat Overseas RL 1222. All rights reserved.</div>
+      <div class="text-gold/80">Tarek Mansion, Banani, Dhaka 1203 • Mobile: 01719366696</div>
+    </div>
+  </footer>
+
+  <!-- Modal for Add/Edit Customer -->
+  <div id="customer-modal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="bg-navy text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-bold">Add New Customer</h3>
+        <button onclick="closeCustomerModal()" class="p-1 hover:bg-white/10 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveCustomerForm(event)" class="p-6 max-h-[80vh] overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="cust-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Full Name *</label><input id="cust-name" required class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Passport Number *</label><input id="cust-passport" required class="w-full px-3 py-2 border rounded-xl font-mono uppercase" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">4-Digit PIN *</label><input id="cust-pin" required maxlength="4" class="w-full px-3 py-2 border rounded-xl font-mono" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Destination Country *</label><select id="cust-country" class="w-full px-3 py-2 border rounded-xl bg-white"></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Job Category *</label><input id="cust-job" required class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Company / Employer *</label><input id="cust-company" required class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Processing Status</label><select id="cust-status" class="w-full px-3 py-2 border rounded-xl bg-white"></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Phone / WhatsApp</label><input id="cust-phone" class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Total Fee (BDT ৳)</label><input id="cust-total-fee" type="number" min="0" value="0" class="w-full px-3 py-2 border rounded-xl font-mono" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Paid Amount (BDT ৳)</label><input id="cust-paid" type="number" min="0" value="0" class="w-full px-3 py-2 border rounded-xl font-mono" /></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Customer Photo / ক্লায়েন্টের ছবি</label>
+          <div class="flex items-center gap-4">
+            <img id="cust-photo-preview" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&h=120&fit=crop&crop=faces" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-slate-300 shrink-0" />
+            <div class="flex-1 space-y-1">
+              <input id="cust-photo-file" type="file" accept="image/*" onchange="handlePhotoFileChange(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy file:text-gold hover:file:bg-navy-light cursor-pointer" />
+              <div class="text-[11px] text-slate-400">JPG, PNG, or WEBP (auto-saved with record)</div>
+            </div>
+          </div>
+          <input type="hidden" id="cust-photo-url" />
+        </div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">Important Remarks from Agency</label><textarea id="cust-remarks" rows="3" class="w-full px-3 py-2 border rounded-xl"></textarea></div>
+        <div class="pt-4 border-t flex justify-end gap-2">
+          <button type="button" onclick="closeCustomerModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-navy text-gold font-bold">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    const STAGES = [
+      { id: 1, key: 'Passport Received', bn: 'পাসপোর্ট জমা হয়েছে' },
+      { id: 2, key: 'File Created', bn: 'ফাইল তৈরি হয়েছে' },
+      { id: 3, key: 'Document Processing', bn: 'ডকুমেন্ট প্রসেসিং' },
+      { id: 4, key: 'Visa Application', bn: 'ভিসা আবেদন' },
+      { id: 5, key: 'Visa Under Processing', bn: 'ভিসা প্রসেসিং' },
+      { id: 6, key: 'Visa Approved', bn: 'ভিসা অনুমোদিত' },
+      { id: 7, key: 'Medical / Biometrics', bn: 'মেডিকেল / বায়োমেট্রিক' },
+      { id: 8, key: 'Visa Stamping', bn: 'ভিসা স্ট্যাম্পিং' },
+      { id: 9, key: 'Passport Ready', bn: 'পাসপোর্ট প্রস্তুত' },
+      { id: 10, key: 'Delivered', bn: 'পাসপোর্ট হস্তান্তর হয়েছে' },
+    ];
+    const SPECIAL = ['On Hold', 'Document Required', 'Payment Pending', 'Error', 'Rejected', 'Cancelled'];
+    const ALL_STATUSES = [...STAGES.map(s => s.key), ...SPECIAL];
+
+    const DEFAULT_COUNTRIES = [
+      { id: 'c1', name: 'Saudi Arabia', bn: 'সৌদি আরব', code: 'sa', flag: '🇸🇦', jobs: 'Construction, Hospitality, Drivers' },
+      { id: 'c2', name: 'Maldives', bn: 'মালদ্বীপ', code: 'mv', flag: '🇲🇻', jobs: 'Resort Staff, Chefs, Housekeeping' },
+      { id: 'c3', name: 'Malaysia', bn: 'মালয়েশিয়া', code: 'my', flag: '🇲🇾', jobs: 'Manufacturing, Plantation, Service' },
+      { id: 'c4', name: 'Dubai / UAE', bn: 'দুবাই / ইউএই', code: 'ae', flag: '🇦🇪', jobs: 'Security, Technicians, Delivery' },
+      { id: 'c5', name: 'Qatar', bn: 'কাতার', code: 'qa', flag: '🇶🇦', jobs: 'Facilities, Electrical, Catering' },
+      { id: 'c6', name: 'Singapore', bn: 'সিঙ্গাপুর', code: 'sg', flag: '🇸🇬', jobs: 'Marine, Construction, Logistics' },
+      { id: 'c7', name: 'Fiji', bn: 'ফিজি', code: 'fj', flag: '🇫🇯', jobs: 'Agriculture, Welding, Hospitality' },
+      { id: 'c8', name: 'Oman', bn: 'ওমান', code: 'om', flag: '🇴🇲', jobs: 'HVAC, Carpentry, Retail' },
+    ];
+
+    const DEFAULT_CUSTOMERS = [
+      {
+        id: 'u1', fullName: 'Md. Rafiqul Islam', passportNumber: 'A04582789', pin: '4821',
+        destinationCountry: 'Saudi Arabia', jobCategory: 'Heavy Duty Driver', companyName: 'Almarai Logistics LLC',
+        submissionDate: '2026-10-14', lastUpdated: '2026-12-20', status: 'Visa Approved',
+        phone: '+8801711-234567', remarks: 'Visa approved by the Royal Embassy. Prepare for medical & biometrics.',
+        totalFee: 450000, paidAmount: 300000, paymentStatus: 'Partial Paid', payments: []
+      }
+    ];
+
+    function getCountryCode(countryName) {
+      const n = String(countryName || '').toLowerCase();
+      if (n.includes('saudi')) return 'sa';
+      if (n.includes('maldives')) return 'mv';
+      if (n.includes('malaysia')) return 'my';
+      if (n.includes('dubai') || n.includes('uae')) return 'ae';
+      if (n.includes('qatar')) return 'qa';
+      if (n.includes('singapore')) return 'sg';
+      if (n.includes('fiji')) return 'fj';
+      if (n.includes('oman')) return 'om';
+      if (n.includes('bahrain')) return 'bh';
+      if (n.includes('kuwait')) return 'kw';
+      if (n.includes('australia')) return 'au';
+      if (n.includes('russia')) return 'ru';
+      if (n.includes('seychelles')) return 'sc';
+      if (n.includes('romania')) return 'ro';
+      if (n.includes('bangladesh')) return 'bd';
+      const ct = countries.find(x => x.name.toLowerCase() === n);
+      return ct?.code || '';
+    }
+
+    function getCountryFlag(countryName, size = 'w-6 h-4') {
+      const code = getCountryCode(countryName);
+      if (code) {
+        return `<img src="https://flagcdn.com/w40/${code}.png" alt="${countryName}" class="inline-block ${size} object-cover rounded-sm shadow-sm border border-slate-200 align-middle mr-1.5" />`;
+      }
+      return '🌍 ';
+    }
+
+    // State
+    let lang = 'en';
+    let currentAdminTab = 'customers';
+    let customers = JSON.parse(localStorage.getItem('aso_customers') || 'null') || DEFAULT_CUSTOMERS;
+    let countries = JSON.parse(localStorage.getItem('aso_countries') || 'null') || DEFAULT_COUNTRIES;
+    let logs = JSON.parse(localStorage.getItem('aso_logs') || 'null') || [
+      { action: 'System Ready', details: 'Portal initialized with client payment module.', time: new Date().toLocaleString() }
+    ];
+
+    function saveData() {
+      localStorage.setItem('aso_customers', JSON.stringify(customers));
+      localStorage.setItem('aso_countries', JSON.stringify(countries));
+      localStorage.setItem('aso_logs', JSON.stringify(logs));
+    }
+
+    function addLog(action, details) {
+      logs.unshift({ action, details, time: new Date().toLocaleString() });
+      saveData();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function maskPassport(num) {
+      if (!num || num.length < 5) return num || '';
+      return num.slice(0, 2) + '*'.repeat(Math.max(3, num.length - 5)) + num.slice(-3);
+    }
+
+    function formatBDT(amount) {
+      return '৳ ' + Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    // Navigation
+    function switchView(view) {
+      ['home', 'track', 'admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (view === 'home') renderHome();
+      lucide.createIcons();
+    }
+
+    function scrollToEl(id) {
+      switchView('home');
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 100);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function toggleLanguage() {
+      lang = lang === 'en' ? 'bn' : 'en';
+      document.querySelectorAll('.lang-en').forEach(el => el.classList.toggle('hidden', lang === 'bn'));
+      document.querySelectorAll('.lang-bn').forEach(el => el.classList.toggle('hidden', lang === 'en'));
+      document.getElementById('lang-btn-text').textContent = lang === 'en' ? 'বাংলা' : 'EN';
+      document.getElementById('lang-btn-text-mobile').textContent = lang === 'en' ? 'বাংলা' : 'EN';
+      renderHome();
+    }
+
+    // Render Homepage
+    function renderHome() {
+      const approved = customers.filter(c => ['Visa Approved', 'Medical / Biometrics', 'Visa Stamping', 'Passport Ready'].includes(c.status)).length;
+      const delivered = customers.filter(c => c.status === 'Delivered').length;
+      document.getElementById('home-stats').innerHTML = [
+        { label: lang === 'en' ? 'Total Applications' : 'মোট আবেদন', val: customers.length, icon: 'users', cls: 'text-blue-700 bg-blue-50' },
+        { label: lang === 'en' ? 'Active Countries' : 'সক্রিয় দেশসমূহ', val: countries.length, icon: 'globe', cls: 'text-amber-700 bg-amber-50' },
+        { label: lang === 'en' ? 'Visa Approved' : 'ভিসা অনুমোদিত', val: approved, icon: 'check-circle-2', cls: 'text-green-700 bg-green-50' },
+        { label: lang === 'en' ? 'Delivered' : 'হস্তান্তর হয়েছে', val: delivered, icon: 'plane', cls: 'text-emerald-700 bg-emerald-50' }
+      ].map(s => `
+        <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-100 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${s.cls}"><i data-lucide="${s.icon}" class="w-6 h-6"></i></div>
+          <div><div class="text-2xl sm:text-3xl font-extrabold text-navy">${s.val}</div><div class="text-xs font-medium text-slate-500">${s.label}</div></div>
+        </div>
+      `).join('');
+
+      document.getElementById('home-countries-grid').innerHTML = countries.map(ct => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-gold shadow-sm hover:shadow-md transition-all">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="shrink-0">${getCountryFlag(ct.name, 'w-10 h-7')}</span>
+            <div><h3 class="font-bold text-navy text-base">${lang === 'bn' ? (ct.bn || ct.name) : ct.name}</h3><p class="text-xs text-slate-400">${lang === 'bn' ? ct.name : ct.bn}</p></div>
+          </div>
+          <p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">${ct.jobs || 'General Employment'}</p>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Tracking
+    function fillDemoTrack() {
+      document.getElementById('track-passport').value = 'A04582789';
+      document.getElementById('track-pin').value = '4821';
+    }
+
+    function handleTrack(e) {
+      e.preventDefault();
+      const pass = document.getElementById('track-passport').value.trim().toUpperCase();
+      const pin = document.getElementById('track-pin').value.trim();
+      const cust = customers.find(c => c.passportNumber.toUpperCase() === pass && String(c.pin) === pin);
+      const box = document.getElementById('track-result');
+      if (!cust) {
+        box.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm font-medium">No record found matching that Passport Number and PIN.</div>`;
+        return;
+      }
+
+      const stageObj = STAGES.find(s => s.key === cust.status);
+      const currentStep = stageObj ? stageObj.id : 0;
+      const total = Number(cust.totalFee || 0);
+      const paid = Number(cust.paidAmount || 0);
+      const due = Math.max(0, total - paid);
+
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden fade-in">
+          <div class="bg-navy text-white p-6 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+              <img src="${cust.photoUrl || 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=faces'}" alt="${cust.fullName}" class="w-20 h-20 rounded-2xl object-cover border-2 border-gold shadow-md shrink-0" />
+              <div>
+                <h2 class="text-2xl font-bold">${cust.fullName}</h2>
+                <p class="text-sm text-slate-300 mt-1">Passport: <strong class="text-gold font-mono">${maskPassport(cust.passportNumber)}</strong> • Country: <strong>${getCountryFlag(cust.destinationCountry)} ${cust.destinationCountry}</strong></p>
+                <p class="text-xs text-slate-300 mt-1">Job: ${cust.jobCategory} • Employer: ${cust.companyName}</p>
+              </div>
+            </div>
+            <div class="text-left sm:text-right">
+              <span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold text-navy">${cust.status}</span>
+              <div class="text-xs text-slate-300 mt-2">Last Updated: ${cust.lastUpdated}</div>
+            </div>
+          </div>
+
+          <!-- Client Payment Summary -->
+          <div class="p-6 bg-emerald-50/50 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-navy mb-3 flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4 text-emerald-700"></i> Payment Summary / পেমেন্টের হিসাব</h3>
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Total Fee</div><div class="font-extrabold text-navy text-base">${formatBDT(total)}</div></div>
+              <div class="bg-white p-3 rounded-xl border border-emerald-200"><div class="text-xs text-emerald-600">Paid</div><div class="font-extrabold text-emerald-700 text-base">${formatBDT(paid)}</div></div>
+              <div class="bg-white p-3 rounded-xl border border-amber-200"><div class="text-xs text-amber-600">Due Balance</div><div class="font-extrabold text-amber-700 text-base">${formatBDT(due)}</div></div>
+            </div>
+          </div>
+
+          <div class="p-6 border-b border-slate-100 bg-amber-50/40">
+            <div class="text-xs font-bold text-navy uppercase mb-1">Important Remarks from Agency</div>
+            <p class="text-sm text-slate-700">${cust.remarks || 'Processing as scheduled.'}</p>
+          </div>
+
+          <div class="p-6">
+            <h3 class="text-base font-bold text-navy mb-4">Visual Processing Timeline</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              ${STAGES.map(s => {
+                const done = currentStep > 0 && s.id < currentStep;
+                const cur = currentStep === s.id;
+                return `<div class="p-3 rounded-xl border text-xs ${cur ? 'bg-navy text-white border-gold ring-2 ring-gold/40' : done ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                  <div class="font-extrabold mb-1">${done ? '✓' : s.id}. ${s.key}</div>
+                  <div class="text-[10px] opacity-80">${s.bn}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // Admin Auth
+    function fillDemoAdmin() {
+      document.getElementById('admin-email').value = 'admin@alshahadat.com';
+      document.getElementById('admin-pass').value = 'RL1222@admin';
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim().toLowerCase();
+      const pass = document.getElementById('admin-pass').value;
+      if (email === 'admin@alshahadat.com' && pass === 'RL1222@admin') {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('admin-login-error').classList.add('hidden');
+        switchAdminTab('customers');
+        showToast('Logged into Admin Dashboard');
+      } else {
+        const err = document.getElementById('admin-login-error');
+        err.textContent = 'Invalid email or password. Use demo credentials below.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function adminLogout() {
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+    }
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        btn.className = 'admin-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200';
+      });
+      document.getElementById('tab-' + tab).className = 'admin-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-navy text-gold shadow-md';
+      renderAdminTab();
+    }
+
+    function renderAdminTab() {
+      const el = document.getElementById('admin-tab-content');
+      if (currentAdminTab === 'customers') {
+        const approvedCount = customers.filter(c => ['Visa Approved', 'Medical / Biometrics', 'Visa Stamping', 'Passport Ready'].includes(c.status)).length;
+        const deliveredCount = customers.filter(c => c.status === 'Delivered').length;
+        el.innerHTML = `
+          <div class="mb-4 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-navy">All Customers Report (${customers.length})</h2>
+              <p class="text-xs text-slate-500">Total: ${customers.length} • Visa Approved/Stamping: ${approvedCount} • Delivered: ${deliveredCount}</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold border border-slate-300 flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-4 h-4"></i> Print / PDF Report
+              </button>
+              <button onclick="openCustomerModal()" class="px-4 py-2 rounded-xl bg-navy text-gold text-xs font-bold">+ Add Customer</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead><tr class="bg-slate-50 border-b text-xs uppercase text-slate-500"><th class="p-4">Name / Phone</th><th class="p-4">Passport / PIN</th><th class="p-4">Country</th><th class="p-4">Status</th><th class="p-4 text-right">Actions</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${customers.map(c => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-4">
+                      <div class="flex items-center gap-3">
+                        <img src="${c.photoUrl || 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop&crop=faces'}" alt="${c.fullName}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
+                        <div><div class="font-bold text-navy">${c.fullName}</div><div class="text-xs text-slate-500">${c.phone || ''}</div></div>
+                      </div>
+                    </td>
+                    <td class="p-4 font-mono text-xs"><div class="font-bold">${c.passportNumber}</div><div class="text-slate-400">PIN: ${c.pin}</div></td>
+                    <td class="p-4 font-medium">${getCountryFlag(c.destinationCountry)} ${c.destinationCountry}</td>
+                    <td class="p-4"><select onchange="quickUpdateStatus('${c.id}', this.value)" class="px-2 py-1 border rounded-lg text-xs font-bold bg-blue-50 text-navy">
+                      ${ALL_STATUSES.map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select></td>
+                    <td class="p-4 text-right space-x-1">
+                      <button onclick="openCustomerModal('${c.id}')" class="px-2.5 py-1 rounded bg-blue-50 text-blue-700 text-xs font-bold">Edit</button>
+                      <button onclick="deleteCustomer('${c.id}')" class="px-2.5 py-1 rounded bg-red-50 text-red-600 text-xs font-bold">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (currentAdminTab === 'payments') {
+        const totalExpected = customers.reduce((s, c) => s + Number(c.totalFee || 0), 0);
+        const totalCollected = customers.reduce((s, c) => s + Number(c.paidAmount || 0), 0);
+        const totalDue = Math.max(0, totalExpected - totalCollected);
+
+        el.innerHTML = `
+          <div class="mb-4 flex flex-wrap justify-between items-center gap-3">
+            <h2 class="text-lg font-bold text-navy">Client Payments & Due Report</h2>
+            <button onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold border border-slate-300 flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Print Payment Report
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500 font-bold uppercase">Total Receivable</div><div class="text-2xl font-extrabold text-navy mt-1">${formatBDT(totalExpected)}</div></div>
+            <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-emerald-600 font-bold uppercase">Total Collected (আদায়)</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${formatBDT(totalCollected)}</div></div>
+            <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm"><div class="text-xs text-amber-600 font-bold uppercase">Total Due (বকেয়া)</div><div class="text-2xl font-extrabold text-amber-700 mt-1">${formatBDT(totalDue)}</div></div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-6">
+            <h3 class="text-base font-bold text-navy mb-4">Record New Client Payment (নতুন পেমেন্ট এন্ট্রি)</h3>
+            <form onsubmit="addPayment(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end text-sm">
+              <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">Select Client</label>
+                <select id="pay-client" required class="w-full px-3 py-2 border rounded-xl bg-white">
+                  ${customers.map(c => `<option value="${c.id}">${c.fullName} (${c.passportNumber})</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Amount (BDT)</label><input id="pay-amount" type="number" required min="1" placeholder="50000" class="w-full px-3 py-2 border rounded-xl" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Method</label>
+                <select id="pay-method" class="w-full px-3 py-2 border rounded-xl bg-white">
+                  <option>Cash</option><option>Bank Transfer</option><option>bKash</option><option>Nagad</option>
+                </select>
+              </div>
+              <button type="submit" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+ Add Payment</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead><tr class="bg-slate-50 border-b text-xs uppercase text-slate-500"><th class="p-4">Client</th><th class="p-4">Total Fee</th><th class="p-4">Paid</th><th class="p-4">Due Balance</th><th class="p-4">Status</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${customers.map(c => {
+                  const total = Number(c.totalFee || 0);
+                  const paid = Number(c.paidAmount || 0);
+                  const due = Math.max(0, total - paid);
+                  const pStatus = c.paymentStatus || (due === 0 && total > 0 ? 'Full Paid' : 'Payment Pending');
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="p-4"><div class="font-bold text-navy">${c.fullName}</div><div class="text-xs text-slate-500 font-mono">${getCountryFlag(c.destinationCountry)} ${c.passportNumber}</div></td>
+                    <td class="p-4 font-mono">${formatBDT(total)}</td>
+                    <td class="p-4 font-mono text-emerald-700 font-bold">${formatBDT(paid)}</td>
+                    <td class="p-4 font-mono text-amber-700 font-bold">${formatBDT(due)}</td>
+                    <td class="p-4 flex items-center gap-2">
+                      <select onchange="updatePaymentStatus('${c.id}', this.value)" class="px-2 py-1 rounded-lg text-xs font-bold border ${pStatus === 'Full Paid' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : pStatus === 'Rejected' || pStatus === 'Error' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                        <option value="Full Paid" ${pStatus === 'Full Paid' ? 'selected' : ''}>Full Paid</option>
+                        <option value="Payment Pending" ${pStatus === 'Payment Pending' ? 'selected' : ''}>Payment Pending</option>
+                        <option value="Partial Paid" ${pStatus === 'Partial Paid' ? 'selected' : ''}>Partial Paid</option>
+                        <option value="Error" ${pStatus === 'Error' ? 'selected' : ''}>Error</option>
+                        <option value="Rejected" ${pStatus === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                      </select>
+                      <button onclick="resetClientPayments('${c.id}')" title="Reset/Clear Paid Amount" class="px-2 py-1 rounded bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">Clear</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (currentAdminTab === 'countries') {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="addCountry(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3 h-fit">
+              <h3 class="font-bold text-navy">Add Destination Country</h3>
+              <input id="ct-name" required placeholder="Country Name (English)" class="w-full px-3 py-2 border rounded-xl text-sm" />
+              <input id="ct-bn" placeholder="Country Name (Bangla)" class="w-full px-3 py-2 border rounded-xl text-sm" />
+              <input id="ct-flag" value="🌍" placeholder="Flag Emoji" class="w-full px-3 py-2 border rounded-xl text-sm" />
+              <input id="ct-jobs" placeholder="Job Categories" class="w-full px-3 py-2 border rounded-xl text-sm" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-navy text-gold font-bold text-sm">+ Add Country</button>
+            </form>
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 h-fit">
+              ${countries.map(ct => `
+                <div class="p-3 rounded-xl border flex items-center justify-between">
+                  <div class="flex items-center gap-2"><span class="shrink-0">${getCountryFlag(ct.name, 'w-8 h-5')}</span><div><div class="font-bold text-sm text-navy">${ct.name}</div><div class="text-xs text-slate-500">${ct.bn}</div></div></div>
+                  <button onclick="deleteCountry('${ct.id}')" class="text-red-500 text-xs font-bold px-2 py-1 hover:bg-red-50 rounded">Remove</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+            ${logs.map(l => `
+              <div class="p-4 flex flex-col sm:flex-row justify-between text-sm gap-1">
+                <div><span class="px-2 py-0.5 rounded bg-navy/10 text-navy font-bold text-xs mr-2">${l.action}</span>${l.details}</div>
+                <div class="text-xs text-slate-400">${l.time}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    // CRUD Operations
+    function quickUpdateStatus(id, status) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      c.status = status;
+      c.lastUpdated = new Date().toISOString().split('T')[0];
+      addLog('Status Updated', `${c.fullName} -> ${status}`);
+      showToast(`Status updated to ${status}`);
+    }
+
+    function addPayment(e) {
+      e.preventDefault();
+      const id = document.getElementById('pay-client').value;
+      const amount = Number(document.getElementById('pay-amount').value);
+      const method = document.getElementById('pay-method').value;
+      const c = customers.find(x => x.id === id);
+      if (!c || amount <= 0) return;
+      c.paidAmount = Number(c.paidAmount || 0) + amount;
+      c.payments = c.payments || [];
+      c.payments.push({ date: new Date().toISOString().split('T')[0], amount, method, note: 'Recorded via Admin Panel' });
+      c.paymentStatus = c.paidAmount >= Number(c.totalFee || 0) ? 'Full Paid' : 'Partial Paid';
+      addLog('Payment Added', `${c.fullName} paid ${formatBDT(amount)} via ${method}`);
+      showToast(`Payment of ${formatBDT(amount)} recorded!`);
+      renderAdminTab();
+    }
+
+    function updatePaymentStatus(id, pStatus) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      c.paymentStatus = pStatus;
+      addLog('Payment Status', `${c.fullName} -> ${pStatus}`);
+      saveData();
+      showToast(`Payment status set to ${pStatus}`);
+      renderAdminTab();
+    }
+
+    function resetClientPayments(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      c.paidAmount = 0;
+      c.payments = [];
+      c.paymentStatus = 'Payment Pending';
+      addLog('Payment Cleared', `Cleared payment history for ${c.fullName}`);
+      saveData();
+      showToast(`Cleared payments for ${c.fullName}`);
+      renderAdminTab();
+    }
+
+    function openCustomerModal(id = null) {
+      const ctSelect = document.getElementById('cust-country');
+      ctSelect.innerHTML = countries.map(ct => `<option value="${ct.name}">${ct.name}</option>`).join('');
+      const stSelect = document.getElementById('cust-status');
+      stSelect.innerHTML = ALL_STATUSES.map(s => `<option value="${s}">${s}</option>`).join('');
+      const fileInput = document.getElementById('cust-photo-file');
+      if (fileInput) fileInput.value = '';
+      const defaultPhoto = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=faces';
+
+      if (id) {
+        const c = customers.find(x => x.id === id);
+        document.getElementById('modal-title').textContent = 'Edit Customer';
+        document.getElementById('cust-id').value = c.id;
+        document.getElementById('cust-name').value = c.fullName;
+        document.getElementById('cust-passport').value = c.passportNumber;
+        document.getElementById('cust-pin').value = c.pin;
+        document.getElementById('cust-country').value = c.destinationCountry;
+        document.getElementById('cust-job').value = c.jobCategory;
+        document.getElementById('cust-company').value = c.companyName;
+        document.getElementById('cust-status').value = c.status;
+        document.getElementById('cust-phone').value = c.phone || '';
+        document.getElementById('cust-total-fee').value = c.totalFee || 0;
+        document.getElementById('cust-paid').value = c.paidAmount || 0;
+        document.getElementById('cust-photo-url').value = c.photoUrl || '';
+        document.getElementById('cust-photo-preview').src = c.photoUrl || defaultPhoto;
+        document.getElementById('cust-remarks').value = c.remarks || '';
+      } else {
+        document.getElementById('modal-title').textContent = 'Add New Customer';
+        document.getElementById('cust-id').value = '';
+        document.getElementById('cust-name').value = '';
+        document.getElementById('cust-passport').value = '';
+        document.getElementById('cust-pin').value = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById('cust-job').value = '';
+        document.getElementById('cust-company').value = '';
+        document.getElementById('cust-phone').value = '';
+        document.getElementById('cust-total-fee').value = 0;
+        document.getElementById('cust-paid').value = 0;
+        document.getElementById('cust-photo-url').value = '';
+        document.getElementById('cust-photo-preview').src = defaultPhoto;
+        document.getElementById('cust-remarks').value = '';
+      }
+      document.getElementById('customer-modal').classList.remove('hidden');
+    }
+
+    function handlePhotoFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('cust-photo-url').value = reader.result;
+        document.getElementById('cust-photo-preview').src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function closeCustomerModal() {
+      document.getElementById('customer-modal').classList.add('hidden');
+    }
+
+    function saveCustomerForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('cust-id').value;
+      const today = new Date().toISOString().split('T')[0];
+      const data = {
+        fullName: document.getElementById('cust-name').value.trim(),
+        passportNumber: document.getElementById('cust-passport').value.trim().toUpperCase(),
+        pin: document.getElementById('cust-pin').value.trim(),
+        destinationCountry: document.getElementById('cust-country').value,
+        jobCategory: document.getElementById('cust-job').value.trim(),
+        companyName: document.getElementById('cust-company').value.trim(),
+        status: document.getElementById('cust-status').value,
+        phone: document.getElementById('cust-phone').value.trim(),
+        totalFee: Number(document.getElementById('cust-total-fee').value || 0),
+        paidAmount: Number(document.getElementById('cust-paid').value || 0),
+        photoUrl: document.getElementById('cust-photo-url').value || '',
+        remarks: document.getElementById('cust-remarks').value.trim(),
+        lastUpdated: today,
+      };
+      if (id) {
+        const idx = customers.findIndex(x => x.id === id);
+        customers[idx] = { ...customers[idx], ...data };
+        addLog('Customer Edited', data.fullName);
+        showToast('Customer updated!');
+      } else {
+        customers.unshift({ id: 'u-' + Date.now(), submissionDate: today, payments: [], ...data });
+        addLog('Customer Added', data.fullName);
+        showToast('New customer added!');
+      }
+      saveData();
+      closeCustomerModal();
+      renderAdminTab();
+    }
+
+    function deleteCustomer(id) {
+      customers = customers.filter(x => x.id !== id);
+      saveData();
+      addLog('Customer Deleted', 'Removed record ' + id);
+      showToast('Customer deleted.');
+      renderAdminTab();
+    }
+
+    function addCountry(e) {
+      e.preventDefault();
+      countries.push({
+        id: 'c-' + Date.now(),
+        name: document.getElementById('ct-name').value.trim(),
+        bn: document.getElementById('ct-bn').value.trim(),
+        flag: document.getElementById('ct-flag').value.trim() || '🌍',
+        jobs: document.getElementById('ct-jobs').value.trim() || 'General Employment'
+      });
+      saveData();
+      addLog('Country Added', document.getElementById('ct-name').value.trim());
+      showToast('Country added!');
+      renderAdminTab();
+    }
+
+    function deleteCountry(id) {
+      countries = countries.filter(x => x.id !== id);
+      saveData();
+      showToast('Country removed.');
+      renderAdminTab();
+    }
+
+    // Initialize
+    renderHome();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
